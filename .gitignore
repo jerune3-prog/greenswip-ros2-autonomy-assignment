@@ -1,0 +1,31 @@
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+.venv/
+venv/
+env/
+
+# ROS 2 build & runtime logs
+build/
+install/
+log/
+*.log
+*.bag
+*.db3
+*.mcap
+
+# Secrets & environment variables
+.env
+*.env
+*.pem
+*.key
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~

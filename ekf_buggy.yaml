@@ -1,0 +1,46 @@
+ekf_filter_node:
+  ros__parameters:
+    # Match EKF cycle rate to the 20 Hz (0.05s) mock_sensors.py rate for jitter-free updates
+    frequency: 20.0
+    # Fix 1: Increase sensor_timeout from 0.01s to 0.2s (4x the 0.05s sensor period)
+    # so the filter never enters false sensor-timeout cycles between normal 20 Hz frames.
+    sensor_timeout: 0.2
+    two_d_mode: true
+    publish_tf: true
+    # Fix 2: Allow brief TF buffer wait on startup for static/dynamic transforms.
+    transform_timeout: 0.1
+    print_diagnostics: true
+
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_footprint
+    world_frame: odom
+
+    # Wheel odometry (/wheel/odom):
+    # Fix 3: Disable absolute yaw fusion (index 5 = false) because mock_sensors.py
+    # leaves pose.pose.orientation fixed at identity (yaw = 0.0), which conflicts
+    # with vyaw = 0.2 rad/s and causes yaw/position jumps.
+    # Fuse x, y position and vx, vy (0.0 non-holonomic constraint), vyaw.
+    odom0: /wheel/odom
+    odom0_config: [true,  true,  false,
+                   false, false, false,
+                   true,  true,  false,
+                   false, false, true,
+                   false, false, false]
+    odom0_queue_size: 10
+    odom0_nodelay: true
+
+    # IMU (/imu/data in imu_link frame):
+    # Fix 4: Requires static TF base_link -> imu_link (provided in launch/module_a_localization.launch.py).
+    # Fix 5: Disable linear_acceleration.x (index 12 = false) because mock_sensors.py
+    # publishes a constant 0.02 m/s^2 bias with zero covariance while linear.x = 0.4 m/s is constant.
+    # Fuse angular_velocity.z (vyaw, index 11 = true) which has valid covariance (0.01).
+    imu0: /imu/data
+    imu0_config: [false, false, false,
+                  false, false, false,
+                  false, false, false,
+                  false, false, true,
+                  false, false, false]
+    imu0_queue_size: 10
+    imu0_nodelay: true
+    imu0_remove_gravitational_acceleration: true
